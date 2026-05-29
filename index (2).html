@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Farmers Market App</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f0fdf4;
+color:#14532d;
+}
+
+/* HERO */
+
+.hero{
+background:linear-gradient(135deg,#16a34a,#22c55e);
+color:white;
+padding:50px 20px;
+text-align:center;
+}
+
+.hero h1{
+font-size:38px;
+}
+
+.hero p{
+margin-top:10px;
+}
+
+/* CONTAINER */
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:20px;
+}
+
+/* SECTION */
+
+.section{
+margin-top:40px;
+}
+
+.section h2{
+margin-bottom:15px;
+}
+
+/* GRID */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+
+/* CARD */
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 6px 18px rgba(0,0,0,0.08);
+transition:0.3s;
+cursor:pointer;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+/* DETAIL BOX */
+
+#detailBox{
+margin-top:20px;
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* INPUT */
+
+input,button{
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+background:#16a34a;
+color:white;
+cursor:pointer;
+}
+
+/* TAG */
+
+.tag{
+display:inline-block;
+padding:5px 10px;
+border-radius:8px;
+background:#dcfce7;
+margin-top:5px;
+font-size:12px;
+}
+
+/* AI RESULT */
+
+#aiOutput{
+margin-top:10px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+
+<div class="hero">
+<h1>🌾 Smart Farmers Market App</h1>
+<p>Weather • Market Price • Soil Advice • AI Detection</p>
+</div>
+
+<div class="container">
+
+<!-- WEATHER -->
+
+<div class="section">
+<h2>🌦️ Live Weather</h2>
+
+<input id="city" placeholder="Enter village name">
+
+<button onclick="getWeather()">Check Weather</button>
+
+<p id="weather"></p>
+
+</div>
+
+<!-- CATEGORY -->
+
+<div class="section">
+
+<h2>🌱 Categories</h2>
+
+<div class="grid">
+
+<div class="card" onclick="show('crop')">
+<h3>🌾 Crops</h3>
+<span class="tag">Shenga, Kadli, Jowar</span>
+</div>
+
+<div class="card" onclick="show('fruits')">
+<h3>🍓 Fruits</h3>
+<span class="tag">Mango, Banana, Apple</span>
+</div>
+
+<div class="card" onclick="show('veg')">
+<h3>🥕 Vegetables</h3>
+<span class="tag">Tomato, Onion, Carrot</span>
+</div>
+
+<div class="card" onclick="show('flowers')">
+<h3>🌹 Flowers</h3>
+<span class="tag">Rose, Marigold</span>
+</div>
+
+</div>
+
+</div>
+
+<!-- DETAILS -->
+
+<div id="detailBox">
+
+<h3>👉 Click category to see details</h3>
+
+</div>
+
+<!-- AI -->
+
+<div class="section">
+
+<h2>🤖 AI Crop Disease Detection</h2>
+
+<div class="card">
+
+<p>Upload crop leaf image</p>
+
+<input type="file" id="imgInput" accept="image/*">
+
+<button onclick="fakeAI()">Detect Disease</button>
+
+<p id="aiOutput"></p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+/* CATEGORY DATA */
+
+const data = {
+
+crop:{
+title:"🌾 Crops Market + Soil Info",
+items:[
+"Shenga: ₹80 - ₹120 per kg",
+"Kadli: ₹40 - ₹60 per kg",
+"Jowar: ₹25 - ₹35 per kg"
+],
+advice:"Best soil: medium black soil. Use compost fertilizer."
+},
+
+fruits:{
+title:"🍓 Fruits Market Info",
+items:[
+"Mango: ₹50 - ₹150 per kg",
+"Banana: ₹20 - ₹40 per dozen",
+"Apple: ₹120 - ₹200 per kg"
+],
+advice:"Cold storage use madidre price increase agutte."
+},
+
+veg:{
+title:"🥕 Vegetables Market Info",
+items:[
+"Tomato: ₹20 - ₹50 per kg",
+"Onion: ₹15 - ₹35 per kg",
+"Carrot: ₹25 - ₹60 per kg"
+],
+advice:"Water management important."
+},
+
+flowers:{
+title:"🌹 Flowers Market Info",
+items:[
+"Rose: ₹2 - ₹10 per flower",
+"Marigold: ₹30 - ₹80 per kg"
+],
+advice:"Festival season demand high."
+}
+
+};
+
+/* SHOW DETAILS */
+
+function show(type){
+
+const d = data[type];
+
+document.getElementById("detailBox").innerHTML =
+
+`
+<h2>${d.title}</h2>
+
+<ul>
+${d.items.map(i=>"<li>"+i+"</li>").join("")}
+</ul>
+
+<p><b>🌱 Advice:</b> ${d.advice}</p>
+`;
+
+}
+
+/* WEATHER */
+
+async function getWeather(){
+
+let city=document.getElementById("city").value;
+
+let weather=document.getElementById("weather");
+
+try{
+
+let geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`);
+
+let g=await geo.json();
+
+if(!g.results){
+weather.innerHTML="Location not found";
+return;
+}
+
+let lat=g.results[0].latitude;
+let lon=g.results[0].longitude;
+
+let response=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+
+let data=await response.json();
+
+weather.innerHTML=
+`🌡️ Temperature: ${data.current_weather.temperature}°C
+<br>
+🌬️ Wind Speed: ${data.current_weather.windspeed} km/h`;
+
+}
+catch(error){
+
+weather.innerHTML="Error fetching weather";
+
+}
+
+}
+
+/* FAKE AI */
+
+function fakeAI(){
+
+let file=document.getElementById("imgInput").files[0];
+
+let out=document.getElementById("aiOutput");
+
+if(!file){
+
+out.innerHTML="⚠️ Please upload image first";
+
+return;
+
+}
+
+let diseases=[
+
+"🍅 Tomato Leaf Curl - Use neem spray",
+
+"🌾 Rice Blast - Use fungicide",
+
+"🌽 Maize Rust - Improve soil nutrients",
+
+"🟢 Healthy plant - No disease detected"
+
+];
+
+let random=Math.floor(Math.random()*diseases.length);
+
+out.innerHTML="🔍 Result: "+diseases[random];
+
+}
+
+</script>
+
+</body>
+</html>
